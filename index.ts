@@ -123,23 +123,18 @@ export default function (pi: ExtensionAPI) {
     pi.sendUserMessage(injectionText(turns), state.ctx?.isIdle() ? undefined : { deliverAs: "followUp" });
   };
 
-  const cfg = readConfig();
-  for (const key of [cfg.composeShortcut, FALLBACK_COMPOSE_SHORTCUT].filter((key, index, keys) => keys.indexOf(key) === index)) {
-    pi.registerShortcut(key as any, {
-      description: "Prefill /btw in the prompt editor",
-      handler: async (ctx) => {
-        const current = ctx.ui.getEditorText();
-        const prefix = current.trim() ? `${current.trimEnd()} /btw ` : "/btw ";
-        ctx.ui.setEditorText(prefix);
-      },
-    });
-  }
-  for (const key of [cfg.injectShortcut, FALLBACK_INJECT_SHORTCUT].filter((key, index, keys) => keys.indexOf(key) === index)) {
-    pi.registerShortcut(key as any, { description: "Inject latest /btw answer into the main session", handler: async () => inject() });
-  }
-  for (const key of [cfg.dismissShortcut, FALLBACK_DISMISS_SHORTCUT].filter((key, index, keys) => keys.indexOf(key) === index)) {
-    pi.registerShortcut(key as any, { description: "Dismiss active /btw block", handler: async () => { await dismiss(); } });
-  }
+  readConfig();
+  pi.registerShortcut(FALLBACK_COMPOSE_SHORTCUT as any, {
+    description: "Prefill /btw in the prompt editor",
+    handler: async (ctx) => {
+      const current = ctx.ui.getEditorText();
+      const prefix = current.trim() ? `${current.trimEnd()} /btw ` : "/btw ";
+      ctx.ui.setEditorText(prefix);
+    },
+  });
+
+  pi.registerShortcut(FALLBACK_INJECT_SHORTCUT as any, { description: "Inject latest /btw answer into the main session", handler: async () => inject() });
+  pi.registerShortcut(FALLBACK_DISMISS_SHORTCUT as any, { description: "Dismiss active /btw block", handler: async () => { await dismiss(); } });
 
   pi.registerCommand("btw", {
     description: "Ask a fresh async side-session question. Re-run while open to ask a follow-up. UI: inject/dismiss shortcuts shown in the btw block.",
